@@ -490,7 +490,39 @@ addToggle(settings, "Anti-AFK", function(on)
 	end
 end)
 
-local GuiService = game:GetService("GuiService")
+local function pathOf(v)
+	local path = v.Name
+	local p = v.Parent
+	local depth = 0
+	while p and p ~= player.PlayerGui and depth < 4 do
+		path = p.Name .. "/" .. path
+		p = p.Parent
+		depth += 1
+	end
+	return path
+end
+
+local function hitTest(px, py)
+	local hits = {}
+	for _, v in ipairs(player.PlayerGui:GetDescendants()) do
+		if v:IsA("GuiObject") and v.Visible then
+			local ok, visible = pcall(function() return v.Visible and v.AbsoluteSize.X > 0 end)
+			if ok and visible then
+				local pos, size = v.AbsolutePosition, v.AbsoluteSize
+				if px >= pos.X and px <= pos.X + size.X and py >= pos.Y and py <= pos.Y + size.Y then
+					table.insert(hits, v)
+				end
+			end
+		end
+	end
+	table.sort(hits, function(a, b)
+		local okA, zA = pcall(function() return a.ZIndex end)
+		local okB, zB = pcall(function() return b.ZIndex end)
+		return (okA and zA or 0) > (okB and zB or 0)
+	end)
+	return hits
+end
+
 local pickingPosition = false
 addButton(settings, "Find Train Button (click it next)", function()
 	if pickingPosition then return end
@@ -502,30 +534,20 @@ addButton(settings, "Find Train Button (click it next)", function()
 			conn:Disconnect()
 			pickingPosition = false
 			local pos = input.Position
+			local hits = hitTest(pos.X, pos.Y)
 
-			local ok, objs = pcall(function()
-				return GuiService:GetGuiObjectsAtPosition(pos.X, pos.Y)
-			end)
-
-			if ok and objs and #objs > 0 then
+			if #hits > 0 then
 				local lines = {}
-				for i = 1, math.min(#objs, 5) do
-					local v = objs[i]
-					local path = v.Name
-					local p = v.Parent
-					local depth = 0
-					while p and p ~= player.PlayerGui and depth < 4 do
-						path = p.Name .. "/" .. path
-						p = p.Parent
-						depth += 1
-					end
-					table.insert(lines, v.ClassName .. ": " .. path)
+				for i = 1, math.min(#hits, 6) do
+					local v = hits[i]
+					table.insert(lines, v.ClassName .. ": " .. pathOf(v))
 				end
-				notify(table.concat(lines, "  |  "))
-				print("=== Train button candidates ===")
+				notify(lines[1] or "nothing found")
+				print("=== Train button candidates (topmost first) ===")
 				print(table.concat(lines, "\n"))
 			else
-				notify("Could not read object at that position")
+				notify("No visible GUI object found at that click")
+				print("No hits at", pos.X, pos.Y)
 			end
 		end
 	end)
