@@ -380,6 +380,40 @@ local function hookButton(page, label, hookName)
 	end)
 end
 
+--==================== AUTO TRAIN (clicks the real x2 train button) ====================
+local function findTrainButton()
+	for _, v in ipairs(player.PlayerGui:GetDescendants()) do
+		if (v:IsA("TextButton") or v:IsA("ImageButton")) then
+			local label = v:IsA("TextButton") and v.Text or ""
+			if label:lower():find("x2") or v.Name:lower():find("train") or v.Name:lower():find("tap") then
+				return v
+			end
+		end
+	end
+	return nil
+end
+
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+local function clickButton(btn)
+	local pos = btn.AbsolutePosition
+	local size = btn.AbsoluteSize
+	local x = pos.X + size.X / 2
+	local y = pos.Y + size.Y / 2
+	VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
+	task.wait()
+	VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
+end
+
+Hooks.AutoTrain = function()
+	local btn = findTrainButton()
+	if btn then
+		clickButton(btn)
+	else
+		notify("Train button not found, check the GUI")
+	end
+end
+
 --==================== PAGES ====================
 local home = createTab("Home")
 local farm = createTab("Auto Farm")
@@ -437,6 +471,25 @@ hookButton(spawner, "Spawn Guns", "SpawnGun")
 addLabel(settings, "Settings", 24, THEME.accent)
 addLabel(settings, "Toggle GUI: Right Shift", 22, THEME.dim)
 local soundToggle = addToggle(settings, "UI Sounds", function(on) soundOn = on end)
+
+local VirtualUser = game:GetService("VirtualUser")
+local antiAfkConn
+addToggle(settings, "Anti-AFK", function(on)
+	if antiAfkConn then
+		antiAfkConn:Disconnect()
+		antiAfkConn = nil
+	end
+	if on then
+		antiAfkConn = player.Idled:Connect(function()
+			VirtualUser:CaptureController()
+			VirtualUser:ClickButton2(Vector2.new())
+		end)
+		notify("Anti-AFK enabled")
+	else
+		notify("Anti-AFK disabled")
+	end
+end)
+
 addButton(settings, "Destroy GUI", function()
 	alive = false
 	for k in pairs(running) do running[k] = false end
