@@ -464,8 +464,71 @@ loopToggle(snipe, "Auto Snipe", "AutoSnipe")
 
 -- Spawner
 addLabel(spawner, "Spawner", 24, THEME.accent)
-hookButton(spawner, "Spawn Animals", "SpawnAnimal")
-hookButton(spawner, "Spawn Guns", "SpawnGun")
+addLabel(spawner, "Choose an animal", 20, THEME.text)
+
+-- Animal names reported for Snipe for Animals.
+-- This is a UI selector only; it does not create animals or call game remotes.
+local animalNames = {
+    "Chick", "Bunny", "Pig", "Sheep", "Horse", "Cow",
+    "Fox", "Owl", "Deer", "Bear", "Moose",
+    "Zebra", "Hyena", "Rhino", "Giraffe", "Lion",
+    "Monkey", "Sloth", "Tapir", "Jaguar", "Gorilla",
+    "Fennec", "Vulture", "Mummy", "Cobra",
+    "Walrus", "Polar Bear", "Mammoth", "Wendigo",
+    "Crocodile", "Witch", "Basilisk"
+}
+
+local selectedAnimal = animalNames[1]
+local selectedLabel = addLabel(spawner, "Selected: " .. selectedAnimal, 26, THEME.dim)
+
+local animalList = Instance.new("ScrollingFrame")
+animalList.Name = "AnimalList"
+animalList.Size = UDim2.new(1, 0, 0, 190)
+animalList.BackgroundColor3 = THEME.panel
+animalList.BorderSizePixel = 0
+animalList.ScrollBarThickness = 4
+animalList.ScrollBarImageColor3 = THEME.accent
+animalList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+animalList.CanvasSize = UDim2.new()
+animalList.Parent = spawner
+corner(animalList, 8)
+stroke(animalList, 1, 0.55)
+
+local animalLayout = Instance.new("UIListLayout")
+animalLayout.Padding = UDim.new(0, 4)
+animalLayout.Parent = animalList
+
+local animalPadding = Instance.new("UIPadding")
+animalPadding.PaddingTop = UDim.new(0, 6)
+animalPadding.PaddingBottom = UDim.new(0, 6)
+animalPadding.PaddingLeft = UDim.new(0, 6)
+animalPadding.PaddingRight = UDim.new(0, 6)
+animalPadding.Parent = animalList
+
+for _, animalName in ipairs(animalNames) do
+    local animalButton = Instance.new("TextButton")
+    animalButton.Name = "Animal_" .. animalName:gsub("%W", "")
+    animalButton.Size = UDim2.new(1, -4, 0, 30)
+    animalButton.BackgroundColor3 = THEME.item
+    animalButton.Text = animalName
+    animalButton.Font = Enum.Font.GothamMedium
+    animalButton.TextSize = 13
+    animalButton.TextColor3 = THEME.text
+    animalButton.AutoButtonColor = false
+    animalButton.Parent = animalList
+    corner(animalButton, 6)
+
+    animalButton.MouseButton1Click:Connect(function()
+        click()
+        selectedAnimal = animalName
+        selectedLabel.Text = "Selected: " .. selectedAnimal
+        notify("Selected " .. selectedAnimal)
+    end)
+end
+
+addButton(spawner, "Spawn Selected Animal", function()
+    notify("Selected " .. selectedAnimal .. " — spawning needs an authorized server-side function")
+end)
 
 -- Settings
 addLabel(settings, "Settings", 24, THEME.accent)
