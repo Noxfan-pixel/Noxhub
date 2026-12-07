@@ -490,6 +490,7 @@ addToggle(settings, "Anti-AFK", function(on)
 	end
 end)
 
+local GuiService = game:GetService("GuiService")
 local pickingPosition = false
 addButton(settings, "Find Train Button (click it next)", function()
 	if pickingPosition then return end
@@ -501,7 +502,31 @@ addButton(settings, "Find Train Button (click it next)", function()
 			conn:Disconnect()
 			pickingPosition = false
 			local pos = input.Position
-			notify(string.format("Train pos: %d, %d", pos.X, pos.Y))
+
+			local ok, objs = pcall(function()
+				return GuiService:GetGuiObjectsAtPosition(pos.X, pos.Y)
+			end)
+
+			if ok and objs and #objs > 0 then
+				local lines = {}
+				for i = 1, math.min(#objs, 5) do
+					local v = objs[i]
+					local path = v.Name
+					local p = v.Parent
+					local depth = 0
+					while p and p ~= player.PlayerGui and depth < 4 do
+						path = p.Name .. "/" .. path
+						p = p.Parent
+						depth += 1
+					end
+					table.insert(lines, v.ClassName .. ": " .. path)
+				end
+				notify(table.concat(lines, "  |  "))
+				print("=== Train button candidates ===")
+				print(table.concat(lines, "\n"))
+			else
+				notify("Could not read object at that position")
+			end
 		end
 	end)
 end)
