@@ -490,6 +490,22 @@ addToggle(settings, "Anti-AFK", function(on)
 	end
 end)
 
+local pickingPosition = false
+addButton(settings, "Find Train Button (click it next)", function()
+	if pickingPosition then return end
+	pickingPosition = true
+	notify("Now click the TRAIN button in-game")
+	local conn
+	conn = UserInputService.InputBegan:Connect(function(input, processed)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			conn:Disconnect()
+			pickingPosition = false
+			local pos = input.Position
+			notify(string.format("Train pos: %d, %d", pos.X, pos.Y))
+		end
+	end)
+end)
+
 addButton(settings, "Destroy GUI", function()
 	alive = false
 	for k in pairs(running) do running[k] = false end
