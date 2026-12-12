@@ -420,10 +420,6 @@ addToggle(performance, "FPS Boost", function(on)
 			savedSettings.fog = Lighting.FogEnd
 		end)
 		pcall(function() Lighting.GlobalShadows = false end)
-		pcall(function() settings_SetQuality and nil end)
-		pcall(function()
-			local sg = game:GetService("StarterGui")
-		end)
 		for _, v in ipairs(workspace:GetDescendants()) do
 			if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") then
 				pcall(function() v.Enabled = false end)
